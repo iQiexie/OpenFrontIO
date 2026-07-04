@@ -20,6 +20,7 @@ import {
 import { themeProvider } from "../../theme/ThemeProvider";
 import { TransformHandler } from "../../TransformHandler";
 import {
+  formatPercentage,
   getTranslatedPlayerTeamLabel,
   renderDuration,
   renderNumber,
@@ -273,6 +274,11 @@ export class PlayerInfoOverlay extends LitElement implements Controller {
       .map((a) => a.troops)
       .reduce((a, b) => a + b, 0);
     const totalTroops = player.troops();
+    const ownableTiles = Math.max(
+      1,
+      this.game.numLandTiles() - this.game.numTilesWithFallout(),
+    );
+    const mapShare = player.numTilesOwned() / ownableTiles;
 
     if (isAllied) {
       const alliance = myPlayer
@@ -337,6 +343,15 @@ export class PlayerInfoOverlay extends LitElement implements Controller {
           </div>
           <div class="w-28 md:w-36" translate="no">
             ${this.renderTroopBar(totalTroops, attackingTroops, maxTroops)}
+          </div>
+          <div
+            class="w-28 md:w-36 flex items-center justify-center gap-1 text-xs font-bold text-gray-300 leading-none"
+            translate="no"
+          >
+            <span class="text-gray-400 font-normal"
+              >${translateText("leaderboard.owned")}</span
+            >
+            <span>${formatPercentage(mapShare)}</span>
           </div>
         </div>
         <!-- Right: Player identity + Units below -->
